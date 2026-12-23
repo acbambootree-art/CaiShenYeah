@@ -2345,7 +2345,6 @@ body.board-mode { padding-bottom: 0; }
 body.temple-arrival .hero-label { animation: arrive 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.9s backwards; }
 body.temple-arrival .hero h1 { animation: arrive 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.15s backwards; }
 body.temple-arrival .hero-content > p { animation: arrive 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.4s backwards; }
-body.temple-arrival .couplet { animation: couplet-drop 1s cubic-bezier(0.22, 1, 0.36, 1) 1.5s backwards; }
 body.temple-arrival .door { animation: door-light 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 body.temple-arrival .door:nth-child(1) { animation-delay: 1.7s; }
 body.temple-arrival .door:nth-child(2) { animation-delay: 1.85s; }
@@ -2365,46 +2364,6 @@ body.temple-arrival .door:nth-child(6) { animation-delay: 2.45s; }
   100% { opacity: 1; transform: translateY(0); box-shadow: none; }
 }
 
-@keyframes couplet-drop {
-  from { opacity: 0; transform: translateY(-40px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* 对联 Couplet banners — real red-silk scroll art, gold-leaf characters */
-.couplet {
-  position: absolute;
-  top: 84px;
-  z-index: 2;
-  width: clamp(78px, 11vw, 132px);
-  aspect-ratio: 488 / 1354;
-  background: url('../cards/couplet.webp') center / 100% 100% no-repeat;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.6));
-  pointer-events: none;
-}
-
-.couplet-text {
-  writing-mode: vertical-rl;
-  transform: translateY(-9%); /* sit inside the red panel, above the tassel */
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(1.15rem, 2.3vw, 1.9rem);
-  letter-spacing: 10px;
-  color: #f3dc86;
-  /* carved gold-leaf: bright face, dark bevel below, soft glow */
-  text-shadow:
-    0 1px 0 #a07a1e,
-    0 2px 1px #6d4f12,
-    0 3px 5px rgba(0, 0, 0, 0.55),
-    0 0 14px rgba(240, 210, 110, 0.35);
-}
-
-.couplet-left { left: clamp(6px, 3.5vw, 64px); transform: rotate(-0.6deg); }
-.couplet-right { right: clamp(6px, 3.5vw, 64px); transform: rotate(0.6deg); }
-
-@media (max-width: 900px) { .couplet { display: none; } }
 
 /* Time-of-day tint over the courtyard */
 .hero-tint {
@@ -2620,9 +2579,6 @@ body {
   box-shadow: none;
 }
 
-/* ── Couplets sit on the vermilion beautifully — lift them ── */
-.couplet { opacity: 0.96; }
-
 /* ── Mobile tabbar ── */
 .tabbar {
   background: rgba(20, 9, 6, 0.94);
@@ -2731,3 +2687,75 @@ main { position: relative; z-index: 1; }
     radial-gradient(ellipse 90% 70% at 50% 38%, transparent 40%, rgba(60, 10, 6, 0.38) 100%),
     linear-gradient(180deg, rgba(27, 11, 8, 0.14) 0%, transparent 18%, transparent 70%, var(--lacquer) 100%);
 }
+
+/* ═══════════════════════════════════════════════════════════
+   LAYOUT TIDY 2026-11 — one alignment per surface
+   ═══════════════════════════════════════════════════════════ */
+
+/* Hall headers: centred title, ornament and subtitle (the ornament was
+   already centred; the text was not) */
+.section-title, .section-subtitle { text-align: center; }
+.section-subtitle { max-width: 680px; margin-left: auto; margin-right: auto; line-height: 1.6; }
+
+/* Door grid: 1 column on phones, 2 on tablets, 3 on desktop. The
+   unscoped 3-column rule above pushed the phone hero off-screen. */
+.courtyard { grid-template-columns: 1fr; }
+@media (min-width: 600px) { .courtyard { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 900px) { .courtyard { grid-template-columns: repeat(3, 1fr); } }
+
+/* Every door the same shape: glyph left, words right */
+.door, .door.door-ask, .door.door-incense {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 18px;
+  padding: 20px 22px;
+}
+.door-char, .door-ask .door-char, .door-incense .door-char {
+  font-size: 2.4rem;
+  width: 1.2em;
+  text-align: center;
+}
+.door-name, .door-ask .door-name { font-size: 1.02rem; }
+
+/* Hero headline: no text-shadow over clipped-gradient text (Chrome paints
+   it on top, which is what made the title look muddy) */
+.hero h1 {
+  text-shadow: none;
+  filter: drop-shadow(0 2px 2px rgba(50, 6, 4, 0.7)) drop-shadow(0 10px 30px rgba(50, 6, 4, 0.5));
+}
+.hero h1 .gold { filter: none; }
+
+@media (min-width: 900px) {
+  /* Words share the door grid's left edge */
+  .hero-content { max-width: 1028px; }
+  .hero-content > .hero-label, .hero-content > h1,
+  .hero-content > p, .hero-content > .temple-presence { max-width: 640px; }
+  .hero h1 { font-size: clamp(2.4rem, 4.2vw, 3.5rem); line-height: 1.12; }
+  .hero p { margin: 0; }
+  /* A calm, darker field behind the words; cranes stay bright on the right */
+  .hero-overlay {
+    background:
+      linear-gradient(90deg, rgba(60, 9, 6, 0.55) 0%, rgba(60, 9, 6, 0.25) 38%, transparent 60%),
+      linear-gradient(180deg, rgba(27, 11, 8, 0.14) 0%, transparent 18%, transparent 70%, var(--lacquer) 100%);
+  }
+}
+
+@media (max-width: 899px) {
+  .hero-overlay {
+    background: linear-gradient(180deg, rgba(40, 7, 5, 0.35) 0%, rgba(40, 7, 5, 0.55) 45%, var(--lacquer) 100%);
+  }
+}
+
+/* Hero label: the old theme's clipped-gradient text was left with no
+   gradient (transparent text + a blur box = a smudge). Plain gold text. */
+.hero-label {
+  -webkit-text-fill-color: currentColor;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  filter: none;
+  animation: none;
+  margin-bottom: 18px;
+}
+body.temple-arrival .hero-label { animation: arrive 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.9s backwards; }
+@media (min-width: 900px) { .hero-label::after { content: ''; } }
