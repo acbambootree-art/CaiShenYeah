@@ -100,6 +100,9 @@ def git_commit_and_push(new_count, latest_draw):
     print('Committed and pushed to remote.')
 
 def main():
+    # Other runners (GitHub Actions, other clones) push too: sync first or our push is rejected
+    subprocess.run(['git', 'pull', '--no-rebase', '--no-edit'], cwd=SCRIPT_DIR, check=True)
+
     # Load existing results
     existing = []
     if os.path.exists(RESULTS_FILE):
